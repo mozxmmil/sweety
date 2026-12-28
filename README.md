@@ -2,6 +2,8 @@
 
 Sweety is a personal blood glucose log built with React, Vite, TypeScript, BoardUI, Tailwind CSS, Express and PostgreSQL. It supports account creation, sign-in, daily readings, paginated history and calendar reports.
 
+[Open the live demo](https://sweety.muzammil.live) · Use fictional data only.
+
 ![Sweety overview with fictional readings](docs/overview.png)
 
 [Sign in](docs/signin.png) · [Mobile dashboard](docs/mobile.png) · [Add a reading](docs/entry.png) · [History](docs/history.png) · [Monthly progress](docs/report.png) · [Editable design](docs/forest-ivory.svg)
