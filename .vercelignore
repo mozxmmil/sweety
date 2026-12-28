@@ -1,0 +1,15 @@
+.env*
+.local/
+.git/
+.codex/
+.agents/
+.cursor/
+docs/
+docker/
+Dockerfile
+compose.yaml
+dist/
+node_modules/
+test-results/
+playwright-report/
+*.log

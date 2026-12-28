@@ -13,7 +13,7 @@ import { DirectionProvider } from "@/components/foundations/direction/direction"
 import { Input } from "@/components/base/input/input";
 import { Button } from "@/components/base/buttons/button";
 import { Brand, Landscape } from "./Brand";
-import { api, type User } from "./api";
+import { api, ApiUnavailable, type User } from "./api";
 const Dashboard = lazy(() =>
   import("./Dashboard").then((m) => ({ default: m.Dashboard })),
 );
@@ -22,6 +22,7 @@ function App() {
   const [user, setUser] = useState<User | null>();
   const [signup, setSignup] = useState(false);
   const [error, setError] = useState("");
+  const [offline, setOffline] = useState(false);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     const reset = () => {
@@ -31,11 +32,17 @@ function App() {
     window.addEventListener("signed-out", reset);
     api<User>("session")
       .then(setUser)
-      .catch(() => setUser(null));
+      .catch((error) => {
+        setOffline(
+          error instanceof ApiUnavailable || error instanceof TypeError,
+        );
+        setUser(null);
+      });
     return () => window.removeEventListener("signed-out", reset);
   }, []);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (offline) return;
     setError("");
     setBusy(true);
     try {
@@ -99,6 +106,22 @@ function App() {
               ? "Start your personal glucose log."
               : "Sign in to your Sweety account."}
           </p>
+          {offline && (
+            <div
+              role="status"
+              className="mt-5 rounded-xl bg-accent-50 p-4 text-body-regular text-accent-900"
+            >
+              The server is offline. Sign-in and registration will be available
+              when it reconnects.
+              <Button
+                className="mt-2 block"
+                variant="secondary"
+                onClick={() => window.location.reload()}
+              >
+                Retry connection
+              </Button>
+            </div>
+          )}
           <form
             onSubmit={submit}
             className="mt-8 grid gap-5"
@@ -107,6 +130,7 @@ function App() {
             {signup && (
               <Input
                 label="Name"
+                isDisabled={offline}
                 fieldClassName="entry"
                 name="name"
                 leadingIcon={RiUserLine}
@@ -118,6 +142,7 @@ function App() {
             )}
             <Input
               name="email"
+              isDisabled={offline}
               fieldClassName="entry"
               type="email"
               label="Email address"
@@ -129,6 +154,7 @@ function App() {
             />
             <Input
               name="password"
+              isDisabled={offline}
               fieldClassName="entry"
               type="password"
               label="Password"
@@ -151,7 +177,7 @@ function App() {
             <Button
               className="cta mt-2"
               type="submit"
-              disabled={busy}
+              disabled={busy || offline}
               trailingIcon={RiArrowRightLine}
             >
               {busy ? "Please wait…" : signup ? "Create account" : "Sign in"}
@@ -162,7 +188,7 @@ function App() {
             <Button
               variant="ghost"
               className="subtle text-accent-700"
-              disabled={busy}
+              disabled={busy || offline}
               onClick={() => {
                 setError("");
                 setSignup(!signup);
