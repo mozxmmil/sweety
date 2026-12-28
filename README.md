@@ -8,6 +8,10 @@ Sweety is a personal blood glucose log built with React, Vite, TypeScript, Board
 
 [Sign in](docs/signin.png) · [Mobile dashboard](docs/mobile.png) · [Add a reading](docs/entry.png) · [History](docs/history.png) · [Monthly progress](docs/report.png) · [Editable design](docs/forest-ivory.svg)
 
+## Screenshots and demo data
+
+The screenshots above show the dashboard, reading form, history and reports with fictional data. To try the hosted demo, create a test account and use fictional readings. To explore 62 days of sample history locally, follow step 4 below.
+
 ## Docker deployment
 
 For a Vercel frontend and a Hostinger VPS, follow the [Docker Compose guide](docs/docker.md). It covers Express and PostgreSQL, persistent storage, health checks, HTTPS routing and the Vercel rewrite. The local setup below runs without Docker.
@@ -43,11 +47,4 @@ Both test suites create and drop their own randomly named schemas. Use a develop
 
 Dates use the Asia/Kolkata calendar. PostgreSQL stores each date as a DATE without a time. Summary averages give each reading equal weight. The weekly chart ends on the selected day. Tap or drag across the chart to inspect a date. With keyboard focus on the chart, use the arrow keys or Home and End. History uses `GET /api/readings?page=1&limit=20`.
 
-The project uses parameterized SQL through node-postgres. Session tokens expire after seven days, and the database only stores their digests. Production mode requires HTTPS for the session cookie. Use fictional data for this assessment. Before real-world use, add sign-in rate limiting, account recovery, deployment-specific privacy controls and automated retention rules.
-
-## Submission checklist
-
-- [x] Local Git history, setup and test instructions, environment example and fictional seed data.
-- [x] Screenshots for desktop and mobile.
-- [ ] Review and publish a public repository.
-- [ ] Reply to the original assessment thread with the repository link and screenshots or demo.
+The project uses parameterized SQL through node-postgres. Session tokens expire after seven days, and the database only stores their digests. Production mode requires HTTPS for the session cookie. Use fictional data for this assessment. The hosted demo limits authentication requests at the reverse proxy. With more time, I would add account recovery, per-account rate limits, privacy controls and automated retention rules.
