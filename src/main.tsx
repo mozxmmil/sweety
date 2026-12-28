@@ -67,7 +67,13 @@ function App() {
     );
   if (user)
     return (
-      <Suspense fallback={<Brand />}>
+      <Suspense
+        fallback={
+          <div className="grid min-h-dvh place-items-center">
+            <Brand />
+          </div>
+        }
+      >
         <Dashboard
           user={user}
           logout={() => {

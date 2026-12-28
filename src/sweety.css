@@ -164,3 +164,72 @@ tbody tr:hover {
     margin-inline-start: -0.5rem;
   }
 }
+/* Keep the page centered when a long history introduces a scrollbar. */
+@media (min-width: 640px) {
+  html {
+    scrollbar-gutter: stable;
+  }
+}
+nav button.subtle {
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+nav button.subtle[aria-current] {
+  @apply text-accent-800;
+  box-shadow: inset 0 0 0 1px var(--color-accent-200);
+}
+.readings-table th:first-child {
+  width: 34%;
+}
+.readings-table th:nth-child(3) {
+  width: 18%;
+}
+.readings-table th:last-child {
+  width: 2.25rem;
+}
+.readings-table td:nth-child(2) {
+  @apply pe-2;
+}
+@media (max-width: 639px) {
+  .readings-table :is(th, td):nth-child(3) {
+    @apply pe-2 text-end;
+  }
+  .readings-table td:nth-child(3) .bui-skeleton {
+    @apply ms-auto;
+  }
+}
+.readings-table td {
+  overflow-wrap: anywhere;
+}
+.readings-table tbody[aria-hidden] tr:hover {
+  background: transparent;
+}
+.dashboard-content .bui-skeleton {
+  --bui-skeleton-sheen: color-mix(
+    in srgb,
+    var(--color-background-primary-default) 65%,
+    transparent
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  main[aria-busy="false"]
+    .dashboard-content
+    :is(.metric, tbody, .slot-row > :nth-child(3), [role="slider"]) {
+    animation: reading-reveal 180ms ease-out;
+  }
+}
+@keyframes reading-reveal {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-content .bui-skeleton,
+  .dashboard-content .bui-skeleton::after {
+    animation: none;
+  }
+}

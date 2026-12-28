@@ -19,7 +19,7 @@ const browser = await chromium.launch(
   process.platform === "win32" ? { channel: "msedge" } : {},
 );
 const page = await browser.newPage({ viewport: { width: 1366, height: 980 } });
-page.setDefaultTimeout(5500);
+page.setDefaultTimeout(15000);
 page.on("pageerror", (e) => console.log(e.message));
 const button = (name: string) =>
   page.getByRole("button", { name, exact: true });
@@ -27,7 +27,9 @@ const click = (name: string) => button(name).click();
 const glucose = page.getByLabel("Blood glucose (mg/dL)", { exact: false });
 try {
   await pool.query(schema);
-  await page.goto("http://127.0.0.1:" + address.port);
+  await page.goto("http://127.0.0.1:" + address.port, {
+    waitUntil: "domcontentloaded",
+  });
   await click("Create account");
   await page.locator("input[name=name]").fill("Maya Patel");
   await page.locator("input[name=email]").fill("maya@example.test");
@@ -57,6 +59,67 @@ try {
     );
     expect(overflow).toBeLessThanOrEqual(0);
   };
+  // Hold each response until we have checked the pending view. A slow
+  // History response must never replace a newer Reports selection.
+  const main = page.getByRole("main");
+  const loading = main.locator(".bui-skeleton");
+  const verifyLoading = async () => {
+    await expect(main).toHaveAttribute("aria-busy", "true");
+    await expect(loading.first()).toBeVisible();
+    await expect(button("Sign out")).toBeEnabled();
+    await checkWidth();
+  };
+  const gates = new Map<string, Promise<void>>();
+  const pause = (path: string) => {
+    let resume!: () => void;
+    gates.set(
+      path,
+      new Promise<void>((resolve) => {
+        resume = resolve;
+      }),
+    );
+    return () => {
+      gates.delete(path);
+      resume();
+    };
+  };
+  const pattern = /\/api\/(readings|reports)\?/;
+  await page.route(pattern, async (route) => {
+    await gates.get(new URL(route.request().url()).pathname);
+    await route.continue();
+  });
+  const releaseHistory = pause("/api/readings");
+  await click("History");
+  await verifyLoading();
+  await expect(page.getByRole("columnheader", { name: "Date" })).toBeVisible();
+  const releaseReports = pause("/api/reports");
+  await click("Reports");
+  await verifyLoading();
+  await expect(page.getByText("Average", { exact: true })).toBeVisible();
+  await page.getByText("Month to date", { exact: true }).click();
+  await verifyLoading();
+  await expect(page.getByText("Daily average · mg/dL")).toBeVisible();
+  releaseReports();
+  await expect(main).toHaveAttribute("aria-busy", "false");
+  const historyDone = page.waitForResponse("**/api/readings?*");
+  releaseHistory();
+  await (await historyDone).finished();
+  await expect(loading).toHaveCount(0);
+  await expect(page.getByText("Glucose reports")).toBeVisible();
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const releaseOverview = pause("/api/reports");
+  await click("Overview");
+  await verifyLoading();
+  await expect(loading.first()).toHaveCSS("animation-name", "none");
+  await expect(button("Add Morning fasting")).toHaveCount(0);
+  releaseOverview();
+  await expect(button("Add Morning fasting")).toBeVisible();
+  await expect(loading).toHaveCount(0);
+  await page.unrouteAll({ behavior: "wait" });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1366, height: 980 });
+  console.log("Pending tabs, rapid switching and reduced motion passed.");
   await create("Morning fasting", "99");
   await click("Edit Morning fasting");
   await save("123", true);

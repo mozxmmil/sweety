@@ -15,6 +15,7 @@ import {
   RiArrowRightSLine,
 } from "@remixicon/react";
 import { Button } from "@/components/base/buttons/button";
+import { Skeleton } from "@/components/base/skeleton/skeleton";
 import { Avatar } from "@/components/base/avatar/avatar";
 import {
   SegmentedControl,
@@ -24,6 +25,7 @@ import { cx } from "@/utils/cx";
 import {
   today,
   offset,
+  range,
   slots,
   type Reading,
   type Report,
@@ -45,14 +47,14 @@ function Stats({
   report: r,
   compact = false,
 }: {
-  report: Report;
+  report?: Report;
   compact?: boolean;
 }) {
   const items = [
-    ["Average", r.average?.toFixed(1)],
-    ["Highest", r.highest],
-    ["Lowest", r.lowest],
-    ...(compact ? [] : [["Readings", r.count]]),
+    ["Average", r?.average?.toFixed(1)],
+    ["Highest", r?.highest],
+    ["Lowest", r?.lowest],
+    ...(compact ? [] : [["Readings", r?.count]]),
   ];
   return (
     <dl
@@ -72,8 +74,17 @@ function Stats({
         >
           <dt className="text-body-2-medium text-text-secondary">{label}</dt>
           <dd className="mt-1 flex flex-wrap items-baseline justify-center gap-x-1 text-title-1-semibold sm:text-display-4-semibold">
-            <span className="metric">{value ?? "—"}</span>
-            {i !== 3 && (
+            {!r ? (
+              <span className="grid h-[1lh] place-items-center" aria-hidden>
+                <Skeleton
+                  shape="text"
+                  className={cx("h-5 sm:h-6", i === 0 ? "w-16" : "w-12")}
+                />
+              </span>
+            ) : (
+              <span className="metric">{value ?? "—"}</span>
+            )}
+            {r && i !== 3 && (
               <span
                 className={cx(
                   "text-caption-1-regular text-text-secondary",
@@ -94,20 +105,24 @@ function DailyLog({
   report,
   edit,
 }: {
-  report: Report;
+  report?: Report;
   edit: (draft: Draft) => void;
 }) {
-  const full = report.count === slots.length;
-  const first = slots.find(
-    (slot) => !report.readings.some((row) => row.slot === slot),
-  );
+  const full = report?.count === slots.length;
+  const first =
+    report &&
+    slots.find((slot) => !report.readings.some((row) => row.slot === slot));
   return (
     <section className="grid gap-4 sm:gap-5">
       <article className="panel px-4 pt-5 pb-2 sm:px-7 sm:pt-7 sm:pb-3">
         <div className="flex items-center justify-between">
           <h2 className="text-title-2-semibold">Daily log</h2>
           <span className="text-body-2-medium text-accent-700">
-            {report.count} of 4 readings
+            {report ? (
+              `${report.count} of 4 readings`
+            ) : (
+              <Skeleton shape="text" className="h-3 w-24" />
+            )}
           </span>
         </div>
         <div className="mt-4 mb-2 flex gap-2" aria-hidden>
@@ -116,7 +131,7 @@ function DailyLog({
               key={slot}
               className={cx(
                 "h-1.5 flex-1 rounded-full",
-                i < report.count ? "bg-accent-600" : "bg-accent-100",
+                report && i < report.count ? "bg-accent-600" : "bg-accent-100",
               )}
             />
           ))}
@@ -129,13 +144,13 @@ function DailyLog({
             All four slots are filled. Select a reading to edit it.
           </p>
         )}
-        {!report.count && (
+        {report?.count === 0 && (
           <p className="mt-4 text-body-2-regular text-text-secondary">
             No readings yet. Choose a time below to get started.
           </p>
         )}
         {slots.map((slot, i) => {
-          const row = report.readings.find((r) => r.slot === slot);
+          const row = report?.readings.find((r) => r.slot === slot);
           const Icon = slotIcons[i];
           return (
             <div
@@ -148,7 +163,12 @@ function DailyLog({
               <p className="grow text-body-medium sm:text-headline-medium">
                 {slot}
               </p>
-              {row ? (
+              {!report ? (
+                <span className="flex h-10 items-center gap-4" aria-hidden>
+                  <Skeleton shape="text" className="h-4 w-14 sm:w-20" />
+                  <Skeleton className="size-5 rounded-md" />
+                </span>
+              ) : row ? (
                 <>
                   <p className="text-title-3-semibold tabular-nums sm:text-title-2-semibold">
                     {row.value}{" "}
@@ -186,6 +206,66 @@ function DailyLog({
     </section>
   );
 }
+function TrendPlaceholder() {
+  return (
+    <div aria-hidden>
+      <div className="flex h-10 items-center justify-between">
+        <Skeleton shape="text" className="h-6 w-24" />
+        <Skeleton shape="text" className="h-3 w-20" />
+      </div>
+      <div className="relative mt-8 mb-10 flex h-44 flex-col justify-between sm:h-48">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <div key={i} className="flex h-0 items-center gap-3">
+            <Skeleton shape="text" className="h-2 w-6" />
+            <span className="grow border-t border-dashed border-separator-border" />
+          </div>
+        ))}
+        <Skeleton className="absolute inset-y-0 start-9 end-0 bg-accent-50/60" />
+        <div className="absolute -bottom-6 start-9 end-0 flex justify-between">
+          {Array.from({ length: 7 }, (_, i) => (
+            <Skeleton key={i} shape="text" className="h-2.5 w-5" />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TablePlaceholder({ rows }: { rows: number }) {
+  return (
+    <tbody aria-hidden>
+      {Array.from({ length: rows }, (_, i) => (
+        <tr key={i} className="border-t border-separator-border">
+          <td className="pe-2 py-3 sm:py-4">
+            <span className="grid h-[1lh] items-center">
+              <Skeleton shape="text" className="h-3.5 w-4/5 max-w-24" />
+            </span>
+          </td>
+          <td>
+            <Skeleton
+              shape="text"
+              className={cx(
+                "h-3.5 w-4/5",
+                i % 3 === 0
+                  ? "max-w-28"
+                  : i % 3 === 1
+                    ? "max-w-20"
+                    : "max-w-24",
+              )}
+            />
+          </td>
+          <td>
+            <Skeleton shape="text" className="h-3.5 w-8" />
+          </td>
+          <td className="w-9">
+            <Skeleton className="mx-auto size-4 rounded-md" />
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  );
+}
+
 export function Dashboard({
   user,
   logout,
@@ -210,6 +290,8 @@ export function Dashboard({
   const key = [view, date, period, page, version].join("/");
   const current = data?.key === key ? data : undefined;
   const report = current?.report;
+  const pending = !current && !error;
+  const selectedRange = range(period, date);
   const overview = view === "Overview";
   const history = view === "History";
   useEffect(() => {
@@ -302,7 +384,13 @@ export function Dashboard({
           </div>
         </div>
       </header>
-      <main className="wrap grid gap-4 pt-5 pb-10 sm:gap-6 sm:pt-10">
+      <span role="status" className="sr-only">
+        {pending ? "Loading " + view.toLowerCase() + "…" : ""}
+      </span>
+      <main
+        aria-busy={pending}
+        className="wrap grid gap-4 pt-5 pb-10 sm:gap-6 sm:pt-10"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-title-1-semibold sm:text-display-4-semibold">
             {overview
@@ -374,12 +462,12 @@ export function Dashboard({
                 </Item>
               ))}
             </SegmentedControl>
-            {report && (
-              <p className="text-body-medium text-text-secondary">
-                {pretty(report.start)}
-                {report.start !== report.end ? " – " + pretty(report.end) : ""}
-              </p>
-            )}
+            <p className="text-body-medium text-text-secondary">
+              {pretty(selectedRange.start)}
+              {selectedRange.start !== selectedRange.end
+                ? " – " + pretty(selectedRange.end)
+                : ""}
+            </p>
           </div>
         )}
         {error && (
@@ -393,119 +481,149 @@ export function Dashboard({
             </Button>
           </div>
         )}
-        {!current && !error && <p role="status">Loading readings…</p>}
-        {view === "Reports" && report && <Stats report={report} />}
-        {overview && report && current?.trend && (
-          <div className="grid items-start gap-5 lg:grid-cols-[1.05fr_1fr] lg:gap-6">
-            <DailyLog report={report} edit={setDraft} />
-            <article className="panel flex min-w-0 flex-col overflow-hidden lg:h-full">
-              <div className="relative isolate overflow-hidden bg-accent-50 px-5 py-6 sm:px-7">
-                <div className="panorama absolute inset-y-0 end-0 w-1/2">
-                  <Landscape />
-                </div>
-                <h2 className="relative text-title-2-semibold">
-                  Glucose trend
-                </h2>
-                <p className="relative mt-1 text-body-2-regular text-text-secondary">
-                  Daily average · Last 7 days
-                </p>
+        {(current || pending) && (
+          <div className="dashboard-content grid min-w-0 gap-4 sm:gap-6">
+            {view === "Reports" && <Stats report={report} />}
+            {overview && (
+              <div className="grid items-start gap-5 lg:grid-cols-[1.05fr_1fr] lg:gap-6">
+                <DailyLog report={report} edit={setDraft} />
+                <article className="panel flex min-w-0 flex-col overflow-hidden lg:h-full">
+                  <div className="relative isolate overflow-hidden bg-accent-50 px-5 py-6 sm:px-7">
+                    <div className="panorama absolute inset-y-0 end-0 w-1/2">
+                      <Landscape />
+                    </div>
+                    <h2 className="relative text-title-2-semibold">
+                      Glucose trend
+                    </h2>
+                    <p className="relative mt-1 text-body-2-regular text-text-secondary">
+                      Daily average · Last 7 days
+                    </p>
+                  </div>
+                  <div className="flex grow flex-col justify-center p-5 sm:px-7">
+                    {current?.trend ? (
+                      <Trend key={key} report={current.trend} />
+                    ) : (
+                      <TrendPlaceholder />
+                    )}
+                  </div>
+                  <div className="flex items-center justify-between border-t border-separator-border px-4 py-3 sm:px-6">
+                    <span className="text-body-2-medium text-text-secondary">
+                      {current?.trend ? (
+                        `${current.trend.count} readings`
+                      ) : (
+                        <Skeleton shape="text" className="h-3 w-20" />
+                      )}
+                    </span>
+                    <Button
+                      className="subtle"
+                      variant="ghost"
+                      trailingIcon={RiArrowRightLine}
+                      onClick={() => {
+                        setPeriod("daily");
+                        setView("Reports");
+                      }}
+                    >
+                      View reports
+                    </Button>
+                  </div>
+                </article>
               </div>
-              <div className="flex grow flex-col justify-center p-5 sm:px-7">
-                <Trend report={current.trend} />
-              </div>
-              <div className="flex items-center justify-between border-t border-separator-border px-4 py-3 sm:px-6">
-                <span className="text-body-2-medium text-text-secondary">
-                  {current.trend.count} readings
-                </span>
-                <Button
-                  className="subtle"
-                  variant="ghost"
-                  trailingIcon={RiArrowRightLine}
-                  onClick={() => {
-                    setPeriod("daily");
-                    setView("Reports");
-                  }}
-                >
-                  View reports
-                </Button>
-              </div>
-            </article>
+            )}
+            {!overview && (
+              <>
+                {!history &&
+                  period !== "daily" &&
+                  (pending || !!report?.count) && (
+                    <article className="panel p-6">
+                      <h2 className="text-title-3-semibold">
+                        Daily average · mg/dL
+                      </h2>
+                      {report ? (
+                        <Trend key={key} report={report} />
+                      ) : (
+                        <TrendPlaceholder />
+                      )}
+                    </article>
+                  )}
+                <section className="panel overflow-hidden px-4 py-3 sm:px-6">
+                  {current?.rows.length === 0 ? (
+                    <p className="py-10 text-center text-body-medium text-text-secondary">
+                      No readings here yet. Add a reading or try a different
+                      date.
+                    </p>
+                  ) : (
+                    <table className="readings-table w-full table-fixed text-start text-body-2-regular sm:text-body-regular tabular-nums">
+                      <thead className="text-text-secondary">
+                        <tr>
+                          {["Date", "Time slot", "mg/dL", "Edit"].map((s) => (
+                            <th
+                              key={s}
+                              className="py-3 text-start text-body-2-medium"
+                            >
+                              {s}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      {!current ? (
+                        <TablePlaceholder
+                          rows={!history && period === "daily" ? 4 : 12}
+                        />
+                      ) : (
+                        <tbody>
+                          {current.rows.map((row) => (
+                            <tr
+                              key={row.id}
+                              className="border-t border-separator-border"
+                            >
+                              <td className="pe-2 py-3 sm:py-4">
+                                {pretty(row.date)}
+                              </td>
+                              <td>{row.slot}</td>
+                              <td className="text-body-semibold">
+                                {row.value}
+                              </td>
+                              <td className="w-9">
+                                <Button
+                                  variant="ghost"
+                                  className="subtle"
+                                  aria-label={
+                                    "Edit " + row.slot + " " + row.date
+                                  }
+                                  iconOnly
+                                  leadingIcon={RiPencilLine}
+                                  onClick={() => setDraft(row)}
+                                />
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      )}
+                    </table>
+                  )}
+                </section>
+                {history && current && (page > 1 || current.more) && (
+                  <div className="flex items-center justify-center gap-4 text-body-medium">
+                    <Button
+                      variant="secondary"
+                      disabled={page === 1}
+                      onClick={() => setPage(page - 1)}
+                    >
+                      Previous
+                    </Button>
+                    <span aria-live="polite">Page {page}</span>
+                    <Button
+                      variant="secondary"
+                      disabled={!current.more}
+                      onClick={() => setPage(page + 1)}
+                    >
+                      Next
+                    </Button>
+                  </div>
+                )}
+              </>
+            )}
           </div>
-        )}
-        {!overview && current && (
-          <>
-            {report && period !== "daily" && report.count > 0 && (
-              <article className="panel p-6">
-                <h2 className="text-title-3-semibold">Daily average · mg/dL</h2>
-                <Trend report={report} />
-              </article>
-            )}
-            <section className="panel overflow-hidden px-4 py-3 sm:px-6">
-              {current.rows.length === 0 ? (
-                <p className="py-10 text-center text-body-medium text-text-secondary">
-                  No readings here yet. Add a reading or try a different date.
-                </p>
-              ) : (
-                <table className="w-full text-start text-body-2-regular sm:text-body-regular tabular-nums">
-                  <thead className="text-text-secondary">
-                    <tr>
-                      {["Date", "Time slot", "mg/dL", "Edit"].map((s) => (
-                        <th
-                          key={s}
-                          className="py-3 text-start text-body-2-medium"
-                        >
-                          {s}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {current.rows.map((row) => (
-                      <tr
-                        key={row.id}
-                        className="border-t border-separator-border"
-                      >
-                        <td className="pe-2 py-3 sm:py-4">
-                          {pretty(row.date)}
-                        </td>
-                        <td>{row.slot}</td>
-                        <td className="text-body-semibold">{row.value}</td>
-                        <td className="w-9">
-                          <Button
-                            variant="ghost"
-                            className="subtle"
-                            aria-label={"Edit " + row.slot + " " + row.date}
-                            iconOnly
-                            leadingIcon={RiPencilLine}
-                            onClick={() => setDraft(row)}
-                          />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </section>
-            {history && (page > 1 || current.more) && (
-              <div className="flex items-center justify-center gap-4 text-body-medium">
-                <Button
-                  variant="secondary"
-                  disabled={page === 1}
-                  onClick={() => setPage(page - 1)}
-                >
-                  Previous
-                </Button>
-                <span aria-live="polite">Page {page}</span>
-                <Button
-                  variant="secondary"
-                  disabled={!current.more}
-                  onClick={() => setPage(page + 1)}
-                >
-                  Next
-                </Button>
-              </div>
-            )}
-          </>
         )}
       </main>
       {draft && (
