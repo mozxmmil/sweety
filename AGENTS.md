@@ -1,6 +1,6 @@
 # Sweety
 
-Sweety is a blood glucose tracking web app for the Kenpath Junior Full Stack Developer assessment. Read README.md for the assignment requirements, submission checklist, and proposed stack.
+Sweety is a blood glucose tracking web app for the Kenpath Junior Full Stack Developer assessment. Read README.md for the assignment requirements, submission checklist, and local setup.
 
 ## Implementation guidance
 
