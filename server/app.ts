@@ -1,8 +1,8 @@
 import express, { type ErrorRequestHandler } from "express";
 import type { Pool } from "pg";
 import { z } from "zod";
-import { auth } from "./auth";
-import { range, slots, today, type Reading } from "../shared/readings";
+import { auth } from "./auth.ts";
+import { range, slots, today, type Reading } from "../shared/readings.ts";
 
 const date = z.iso
   .date("Choose a valid date.")
@@ -36,6 +36,11 @@ function asReading(row: Omit<Reading, "slot"> & { slot: number }): Reading {
 export function createApp(db: Pool) {
   const app = express();
   app.disable("x-powered-by");
+  app.get("/api/health", async (_req, res) => {
+    res.set("Cache-Control", "no-store");
+    await db.query("SELECT 1 FROM readings LIMIT 1");
+    res.json({ status: "ok" });
+  });
   app.use(
     "/api",
     (req, res, next) => {

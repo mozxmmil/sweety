@@ -1,0 +1,15 @@
+**
+!package.json
+!package-lock.json
+!server/
+server/**
+!server/app.ts
+!server/auth.ts
+!server/db.ts
+!server/main.ts
+!server/schema.sql
+!server/seed.ts
+!server/setup.ts
+!shared/
+shared/**
+!shared/readings.ts

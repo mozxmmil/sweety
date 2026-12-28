@@ -6,6 +6,10 @@ Sweety is a personal blood glucose log built with React, Vite, TypeScript, Board
 
 [Sign in](docs/signin.png) · [Mobile dashboard](docs/mobile.png) · [Add a reading](docs/entry.png) · [History](docs/history.png) · [Monthly progress](docs/report.png) · [Editable design](docs/forest-ivory.svg)
 
+## Docker deployment
+
+For a Vercel frontend and a Hostinger VPS, follow the [Docker Compose guide](docs/docker.md). It covers Express and PostgreSQL, persistent storage, health checks, HTTPS routing and the Vercel rewrite. The local setup below runs without Docker.
+
 ## Local setup
 
 Use Node.js 24, npm and a running PostgreSQL instance. Create an empty database named `sweety` owned by your development user, for example with `createdb sweety`. Run these commands from the repository root.

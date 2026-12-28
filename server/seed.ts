@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import bcrypt from "bcrypt";
-import { db } from "./db";
-import { offset, today } from "../shared/readings";
+import { db } from "./db.ts";
+import { offset, today } from "../shared/readings.ts";
 
 const password =
   process.env.DEMO_PASSWORD || randomBytes(12).toString("base64url");
