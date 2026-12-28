@@ -98,6 +98,7 @@ export function DatePicker({
   // keying `Calendar` on it forces a fresh mount showing the right month —
   // needed for the external-trigger case, where `value` can jump (e.g. the
   // calendar template's month switcher) between one open and the next.
+  const [invalid, setInvalid] = useState(false);
   const [openKey, setOpenKey] = useState(0);
 
   // Re-sync the calendar's displayed month/selection to the current
@@ -107,6 +108,7 @@ export function DatePicker({
   useEffect(() => {
     if (isOpen) {
       setPendingValue(committedValue);
+      setInvalid(false);
       setOpenKey((k) => k + 1);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- resync on the open transition only, not every committedValue change
@@ -160,13 +162,14 @@ export function DatePicker({
             key={openKey}
             aria-label={ariaLabel}
             value={pendingValue}
-            onChange={setPendingValue}
+            onChange={(next) => {setInvalid(false); setPendingValue(next)}}
             minValue={minValue}
             maxValue={maxValue}
           >
             <div className="flex flex-col pt-2 pe-2 pb-3 ps-2">
               <MonthPanel offset={0} showPrev showNext />
-              {outOfRange && <p role="alert" className="px-3 text-body-2-medium text-text-error-primary">Choose today or an earlier date.</p>}
+              {invalid && <p role="alert" className="px-3 text-body-2-medium text-text-error-primary">Enter a valid date as DD/MM/YYYY.</p>}
+              {!invalid && outOfRange && <p role="alert" className="px-3 text-body-2-medium text-text-error-primary">Choose today or an earlier date.</p>}
               <div className="flex items-center justify-between pt-3 pe-4 ps-4">
                 <div>
                   <AnimatePresence>
@@ -178,7 +181,7 @@ export function DatePicker({
                         exit={{ opacity: 0, y: -12 }}
                         transition={{ duration: 0.25, ease: [0.34, 1.2, 0.64, 1] }}
                       >
-                        <DateChipInput date={pendingValue} label="Date" onCommit={setPendingValue} />
+                        <DateChipInput date={pendingValue} label="Date" onInvalidDate={setInvalid} onCommit={setPendingValue} />
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -193,7 +196,7 @@ export function DatePicker({
                   >
                     Cancel
                   </Button>
-                  <Button onClick={() => commit(pendingValue)} disabled={!pendingValue || outOfRange}>
+                  <Button onClick={() => commit(pendingValue)} disabled={invalid || !pendingValue || outOfRange}>
                     Apply
                   </Button>
                 </div>
@@ -205,4 +208,3 @@ export function DatePicker({
     </>
   ));
 }
-

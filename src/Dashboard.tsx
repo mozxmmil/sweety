@@ -173,7 +173,9 @@ function DailyLog({
                   leadingIcon={RiAddLine}
                   onClick={() => edit({ date: report.start, slot })}
                 >
-                  Add<span className="max-[375px]:hidden"> reading</span>
+                  <span>
+                    Add<span className="max-[375px]:hidden"> reading</span>
+                  </span>
                 </Button>
               )}
             </div>
@@ -444,7 +446,7 @@ export function Dashboard({
                   No readings here yet. Add a reading or try a different date.
                 </p>
               ) : (
-                <table className="w-full text-start text-body-2-regular sm:text-body-regular">
+                <table className="w-full text-start text-body-2-regular sm:text-body-regular tabular-nums">
                   <thead className="text-text-secondary">
                     <tr>
                       {["Date", "Time slot", "mg/dL", "Edit"].map((s) => (
@@ -463,7 +465,9 @@ export function Dashboard({
                         key={row.id}
                         className="border-t border-separator-border"
                       >
-                        <td className="pe-2 py-3">{pretty(row.date)}</td>
+                        <td className="pe-2 py-3 sm:py-4">
+                          {pretty(row.date)}
+                        </td>
                         <td>{row.slot}</td>
                         <td className="text-body-semibold">{row.value}</td>
                         <td className="w-9">
@@ -491,7 +495,7 @@ export function Dashboard({
                 >
                   Previous
                 </Button>
-                Page {page}
+                <span aria-live="polite">Page {page}</span>
                 <Button
                   variant="secondary"
                   disabled={!current.more}

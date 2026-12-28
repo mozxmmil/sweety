@@ -4,7 +4,7 @@ Sweety is a personal blood glucose log built with React, Vite, TypeScript, Board
 
 ![Sweety overview with fictional readings](docs/overview.png)
 
-[Sign in](docs/signin.png) · [Mobile dashboard](docs/mobile.png) · [Monthly progress](docs/report.png)
+[Sign in](docs/signin.png) · [Mobile dashboard](docs/mobile.png) · [Add a reading](docs/entry.png) · [History](docs/history.png) · [Monthly progress](docs/report.png) · [Editable design](docs/forest-ivory.svg)
 
 ## Local setup
 
@@ -21,7 +21,7 @@ Use Node.js 24, npm and a running PostgreSQL instance. Create an empty database 
 
 - `npm test` runs Vitest and Supertest against PostgreSQL. Cases include bcrypt login, session invalidation, account isolation, duplicate insert races, edit conflicts, glucose bounds and calendar boundaries.
 - `npm run build` checks TypeScript and bundles the client.
-- After a build, run `npm run test:browser` for the Playwright flow. It uses installed Edge on Windows. On other systems run `npx playwright install chromium` first. The test exercises sign-up, validation, creation, editing, reports, mobile deletion and sign-out.
+- After a build, run `npm run test:browser` for the Playwright flow. It uses installed Edge on Windows. On other systems run `npx playwright install chromium` first. The test exercises registration, sign-in, selected dates, invalid readings, duplicate and full slots, creation, editing, report periods, chart keyboard controls, mobile deletion and sign-out.
 
 Both test suites create and drop their own randomly named schemas. Use a development database whose user can create schemas.
 
@@ -35,7 +35,7 @@ Both test suites create and drop their own randomly named schemas. Use a develop
 
 ## Notes
 
-Dates use the Asia/Kolkata calendar. PostgreSQL stores each date as a DATE without a time. Summary averages give each reading equal weight. The weekly chart ends on the selected day. History uses `GET /api/readings?page=1&limit=20`.
+Dates use the Asia/Kolkata calendar. PostgreSQL stores each date as a DATE without a time. Summary averages give each reading equal weight. The weekly chart ends on the selected day. Tap or drag across the chart to inspect a date. With keyboard focus on the chart, use the arrow keys or Home and End. History uses `GET /api/readings?page=1&limit=20`.
 
 The project uses parameterized SQL through node-postgres. Session tokens expire after seven days, and the database only stores their digests. Production mode requires HTTPS for the session cookie. Use fictional data for this assessment. Before real-world use, add sign-in rate limiting, account recovery, deployment-specific privacy controls and automated retention rules.
 

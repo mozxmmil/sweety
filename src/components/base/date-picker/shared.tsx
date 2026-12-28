@@ -74,7 +74,8 @@ export function parseChipDate(text: string): CalendarDate | null {
   const month = Number(match[2]);
   const year = Number(match[3]);
   if (month < 1 || month > 12 || day < 1 || day > 31) return null;
-  return new CalendarDate(year, month, day);
+  const parsed = new CalendarDate(year, month, day);
+  return parsed.year === year && parsed.day === day && parsed.month === month ? parsed : null;
 }
 
 export function DayCell(props: CalendarCellRenderProps & { isRange: boolean; showToday?: boolean; fullWidth?: boolean }) {
@@ -284,12 +285,14 @@ export function MonthPanel({
  *  the field doesn't reformat on every keystroke; commits on blur/Enter,
  *  reverting to the last valid value if the text doesn't parse. */
 export function DateChipInput({
+  onInvalidDate,
   date,
   label,
   onCommit,
 }: {
   date: CalendarDate;
   label: string;
+  onInvalidDate?: (invalid: boolean) => void;
   onCommit: (date: CalendarDate) => void;
 }) {
   const formatted = formatChipDate(date);
@@ -301,9 +304,10 @@ export function DateChipInput({
 
   const commit = () => {
     const parsed = parseChipDate(text);
+    onInvalidDate?.(!parsed);
     if (parsed) {
       onCommit(parsed);
-    } else {
+    } else if (!onInvalidDate) {
       setText(formatted);
     }
   };
@@ -314,11 +318,14 @@ export function DateChipInput({
       dir="ltr"
       inputMode="numeric"
       value={text}
-      onChange={(event) => setText(event.target.value)}
+      onChange={(event) => {
+        setText(event.target.value);
+        onInvalidDate?.(!parseChipDate(event.target.value));
+      }}
       onBlur={commit}
       onKeyDown={(event) => {
         if (event.key === "Enter") event.currentTarget.blur();
-        if (event.key === "Escape") setText(formatted);
+        if (event.key === "Escape") { setText(formatted); onInvalidDate?.(false); }
       }}
       aria-label={label}
       className="w-[104px] rounded-2lg border border-border-button-default bg-background-primary-default px-2 py-2 text-body-medium text-text-primary shadow-xs outline-none transition-colors duration-100 ease-out focus-visible:border-border-button-active"

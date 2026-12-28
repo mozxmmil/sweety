@@ -120,6 +120,10 @@ try {
   await click("Overview");
   await page.locator(".date-controls button").filter({ hasText: /\d/ }).click();
   const dateInput = page.getByRole("textbox", { name: "Date" });
+  await dateInput.fill("30/02/2024");
+  await dateInput.press("Tab");
+  await expect(issue).toContainText("valid date");
+  await expect(button("Apply")).toBeDisabled();
   await dateInput.fill("01/01/2099");
   await dateInput.press("Tab");
   await expect(issue).toContainText("today or an earlier date");

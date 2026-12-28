@@ -83,8 +83,7 @@ function App() {
               <em>day by day.</em>
             </h1>
             <p className="mt-3 max-w-xs text-headline-regular">
-              Log your readings from morning to evening. Follow your weekly and
-              monthly trends.
+              Track your readings and see how they change over time.
             </p>
           </div>
         </section>
