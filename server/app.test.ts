@@ -103,7 +103,10 @@ test("separate accounts cannot read, edit or delete each other's data", async ()
     .send(sample)
     .expect(404);
   await b.delete("/api/readings/" + body.id).expect(404);
-  await b.post("/api/readings").send(sample).expect(201);
+  await b
+    .post("/api/readings")
+    .send({ ...sample, date: "2023-07-12" })
+    .expect(201);
 });
 test("monthly includes previous December, MTD excludes later days, daily rounds and orders slots", async () => {
   expect(range("monthly", "2024-03-05")).toEqual({
@@ -114,6 +117,7 @@ test("monthly includes previous December, MTD excludes later days, daily rounds 
     (await b.get("/api/reports").query({ period, date }).expect(200)).body;
   for (const [date, value, index] of [
     ["2024-12-01", 91, 0],
+    ["2024-12-31", 91, 0],
     ["2025-01-01", 40, 0],
     ["2025-01-02", 101, 2],
     ["2025-01-02", 100, 0],

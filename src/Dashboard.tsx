@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import {
   RiAddLine,
   RiPencilLine,
-  RiArrowUpLine,
-  RiArrowDownLine,
+  RiHome5Line,
+  RiHistoryLine,
+  RiArrowRightLine,
   RiLogoutBoxRLine,
-  RiPulseLine,
   RiFileList3Line,
   RiSunFoggyLine,
   RiCupLine,
@@ -41,35 +41,149 @@ const periods = {
   monthly: "Previous month",
 };
 const slotIcons = [RiSunFoggyLine, RiCupLine, RiSunLine, RiMoonLine];
-function Stats({ report: r }: { report: Report }) {
+function Stats({
+  report: r,
+  compact = false,
+}: {
+  report: Report;
+  compact?: boolean;
+}) {
   const items = [
-    { label: "Average", value: r.average?.toFixed(1), Icon: RiPulseLine },
-    { label: "Highest", value: r.highest, Icon: RiArrowUpLine },
-    { label: "Lowest", value: r.lowest, Icon: RiArrowDownLine },
-    { label: "Readings", value: r.count, Icon: RiFileList3Line },
+    ["Average", r.average?.toFixed(1)],
+    ["Highest", r.highest],
+    ["Lowest", r.lowest],
+    ...(compact ? [] : [["Readings", r.count]]),
   ];
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-      {items.map(({ label, value, Icon }, i) => (
-        <article key={label} className="panel p-4 sm:p-6">
-          <div className="flex items-center gap-2.5 text-body-medium text-text-secondary">
-            <span className={cx("badge", "tone" + i)}>
-              <Icon size={19} />
-            </span>
-            {label}
-          </div>
-          <div className="mt-3 flex flex-wrap items-baseline gap-2 text-title-1-semibold tabular-nums sm:text-display-4-semibold">
-            {value ?? "—"}
-            <span className="text-body-2-regular text-text-secondary">
-              {i === 3 ? (r.start === r.end ? "of 4" : "total") : "mg/dL"}
-            </span>
-          </div>
-        </article>
+    <dl
+      className={cx(
+        "panel grid py-5 text-center tabular-nums",
+        compact ? "grid-cols-3" : "grid-cols-2 gap-y-6 sm:grid-cols-4",
+      )}
+    >
+      {items.map(([label, value], i) => (
+        <div
+          key={label}
+          className={cx(
+            "border-separator-border",
+            i !== 0 && "border-s",
+            !compact && i === 2 && "max-sm:border-s-0",
+          )}
+        >
+          <dt className="text-body-2-medium text-text-secondary">{label}</dt>
+          <dd className="mt-1 flex flex-wrap items-baseline justify-center gap-x-1 text-title-1-semibold sm:text-display-4-semibold">
+            <span className="metric">{value ?? "—"}</span>
+            {i !== 3 && (
+              <span
+                className={cx(
+                  "text-caption-1-regular text-text-secondary",
+                  compact && "max-sm:sr-only",
+                )}
+              >
+                mg/dL
+              </span>
+            )}
+          </dd>
+        </div>
       ))}
-    </div>
+    </dl>
   );
 }
 
+function DailyLog({
+  report,
+  edit,
+}: {
+  report: Report;
+  edit: (draft: Draft) => void;
+}) {
+  const full = report.count === slots.length;
+  const first = slots.find(
+    (slot) => !report.readings.some((row) => row.slot === slot),
+  );
+  return (
+    <section className="grid gap-4 sm:gap-5">
+      <article className="panel px-4 pt-5 pb-2 sm:px-7 sm:pt-7 sm:pb-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-title-2-semibold">Daily log</h2>
+          <span className="text-body-2-medium text-accent-700">
+            {report.count} of 4 readings
+          </span>
+        </div>
+        <div className="mt-4 mb-2 flex gap-2" aria-hidden>
+          {slots.map((slot, i) => (
+            <div
+              key={slot}
+              className={cx(
+                "h-1.5 flex-1 rounded-full",
+                i < report.count ? "bg-accent-600" : "bg-accent-100",
+              )}
+            />
+          ))}
+        </div>
+        {full && (
+          <p
+            role="status"
+            className="mt-4 text-body-2-regular text-text-secondary"
+          >
+            All four slots are filled. Select a reading to edit it.
+          </p>
+        )}
+        {!report.count && (
+          <p className="mt-4 text-body-2-regular text-text-secondary">
+            No readings yet. Choose a time below to get started.
+          </p>
+        )}
+        {slots.map((slot, i) => {
+          const row = report.readings.find((r) => r.slot === slot);
+          const Icon = slotIcons[i];
+          return (
+            <div
+              key={slot}
+              className="slot-row flex items-center gap-2 border-b border-separator-border py-3.5 last:border-0 sm:gap-3 sm:py-4"
+            >
+              <span className="badge">
+                <Icon size={20} />
+              </span>
+              <p className="grow text-body-medium sm:text-headline-medium">
+                {slot}
+              </p>
+              {row ? (
+                <>
+                  <p className="text-title-3-semibold tabular-nums sm:text-title-2-semibold">
+                    {row.value}{" "}
+                    <span className="text-caption-1-regular text-text-secondary sm:text-body-2-regular">
+                      mg/dL
+                    </span>
+                  </p>
+                  <Button
+                    variant="ghost"
+                    className="subtle text-text-secondary"
+                    aria-label={"Edit " + slot}
+                    leadingIcon={RiPencilLine}
+                    iconOnly
+                    onClick={() => edit(row)}
+                  />
+                </>
+              ) : (
+                <Button
+                  className="record"
+                  variant={slot === first ? "primary" : "secondary"}
+                  aria-label={"Add " + slot}
+                  leadingIcon={RiAddLine}
+                  onClick={() => edit({ date: report.start, slot })}
+                >
+                  Add<span className="max-[375px]:hidden"> reading</span>
+                </Button>
+              )}
+            </div>
+          );
+        })}
+      </article>
+      <Stats report={report} compact />
+    </section>
+  );
+}
 export function Dashboard({
   user,
   logout,
@@ -127,14 +241,6 @@ export function Dashboard({
       stale = true;
     };
   }, [key]);
-  const startNew = () =>
-    setDraft({
-      date: history ? today() : date,
-      slot:
-        slots.find(
-          (s) => !report?.readings.some((r) => r.date === date && r.slot === s),
-        ) ?? slots[0],
-    });
   const signOut = async () => {
     try {
       await api("session", "DELETE");
@@ -143,10 +249,6 @@ export function Dashboard({
       setError((e as Error).message);
     }
   };
-  const dayLabel =
-    date === today()
-      ? "Today"
-      : pretty(date, { month: "short", day: "numeric" });
   const initials = user.name
     .split(/\s+/)
     .slice(0, 2)
@@ -156,19 +258,21 @@ export function Dashboard({
   return (
     <>
       <header className="border-b border-separator-border bg-background-primary-default">
-        <div className="wrap flex flex-wrap items-center justify-between gap-4 py-4">
+        <div className="wrap flex flex-wrap items-center justify-between gap-3 py-3 sm:py-4">
           <Brand />
-          <nav className="order-last flex w-full justify-center gap-2 sm:order-none sm:w-auto">
-            {views.map((v) => (
+          <nav
+            aria-label="Main"
+            className="order-last flex w-full justify-between gap-1 sm:order-none sm:w-auto"
+          >
+            {views.map((v, i) => (
               <Button
                 key={v}
                 variant="ghost"
+                leadingIcon={[RiHome5Line, RiHistoryLine, RiFileList3Line][i]}
                 aria-current={view === v ? "page" : undefined}
                 className={cx(
-                  "rounded-full px-3",
-                  view === v
-                    ? "bg-accent-50 text-accent-700"
-                    : "text-text-secondary",
+                  "subtle rounded-full",
+                  view === v ? "text-accent-700" : "text-text-secondary",
                 )}
                 onClick={() => {
                   setView(v);
@@ -180,7 +284,7 @@ export function Dashboard({
             ))}
           </nav>
           <div className="flex items-center gap-3">
-            <Avatar initials={initials} color="pink" size="md" />
+            <Avatar initials={initials} className="profile" size="md" />
             <bdi className="hidden max-w-36 truncate text-body-medium lg:block">
               {user.name}
             </bdi>
@@ -188,6 +292,7 @@ export function Dashboard({
               aria-label="Sign out"
               title="Sign out"
               variant="ghost"
+              className="subtle text-text-secondary"
               iconOnly
               leadingIcon={RiLogoutBoxRLine}
               onClick={signOut}
@@ -195,49 +300,39 @@ export function Dashboard({
           </div>
         </div>
       </header>
-      <main className="wrap grid gap-5 py-6 sm:gap-6 sm:py-9">
-        {overview && (
-          <div className="panel relative isolate overflow-hidden bg-accent-100">
-            <div className="panorama absolute inset-y-0 end-0 w-2/3">
-              <Landscape />
-            </div>
-            <div className="relative p-6 sm:p-8">
-              <p className="mb-1 text-body-medium text-accent-800">
-                {pretty(today(), {
-                  weekday: "long",
-                  month: "long",
-                  day: "numeric",
-                })}
-              </p>
-              <h1 className="mb-5 max-w-[70%] truncate text-title-1-semibold text-accent-950 sm:text-display-4-semibold">
-                Hello, {user.name.split(" ")[0]}
-              </h1>
-              <Button
-                leadingIcon={RiAddLine}
-                className="cta"
-                onClick={startNew}
-              >
-                Add reading
-              </Button>
-            </div>
-          </div>
-        )}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-title-2-semibold sm:text-title-1-semibold">
+      <main className="wrap grid gap-4 pt-5 pb-10 sm:gap-6 sm:pt-10">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-title-1-semibold sm:text-display-4-semibold">
             {overview
-              ? dayLabel + (date === today() ? "’s overview" : " overview")
+              ? date === today()
+                ? "Today"
+                : "Daily logbook"
               : history
                 ? "Reading history"
                 : "Glucose reports"}
-          </h2>
+          </h1>
           {history ? (
-            <Button className="cta" leadingIcon={RiAddLine} onClick={startNew}>
+            <Button
+              className="cta"
+              leadingIcon={RiAddLine}
+              onClick={() => setDraft({ date: today() })}
+            >
               Add reading
             </Button>
           ) : (
-            <div className="flex items-center gap-1">
+            <div className="date-controls flex items-center gap-1">
+              {date !== today() && (
+                <Button
+                  className="subtle hidden sm:flex"
+                  variant="ghost"
+                  onClick={() => setDate(today())}
+                >
+                  Today
+                </Button>
+              )}
               <Button
                 variant="ghost"
+                className="subtle"
                 iconOnly
                 leadingIcon={RiArrowLeftSLine}
                 aria-label="Previous day"
@@ -247,6 +342,7 @@ export function Dashboard({
               <Calendar date={date} change={setDate} />
               <Button
                 variant="ghost"
+                className="subtle"
                 iconOnly
                 leadingIcon={RiArrowRightSLine}
                 aria-label="Next day"
@@ -267,7 +363,11 @@ export function Dashboard({
               }}
             >
               {Object.entries(periods).map(([id, label]) => (
-                <Item key={id} id={id} className="px-2 text-body-2-medium">
+                <Item
+                  key={id}
+                  id={id}
+                  className="px-2 text-body-2-medium max-[370px]:px-1"
+                >
                   {label}
                 </Item>
               ))}
@@ -292,66 +392,43 @@ export function Dashboard({
           </div>
         )}
         {!current && !error && <p role="status">Loading readings…</p>}
-        {report && <Stats report={report} />}
+        {view === "Reports" && report && <Stats report={report} />}
         {overview && report && current?.trend && (
-          <section className="grid gap-5 lg:grid-cols-[1.45fr_1fr]">
-            <article className="panel min-w-0 p-5 sm:p-6">
-              <h2 className="text-title-3-semibold">Glucose trend</h2>
-              <p className="mt-1 text-body-2-regular text-text-secondary">
-                Daily average in mg/dL · Last 7 days
-              </p>
-              <Trend report={current.trend} />
-            </article>
-            <article className="panel p-5 sm:p-6">
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-title-3-semibold">Daily log</h2>
+          <div className="grid items-start gap-5 lg:grid-cols-[1.05fr_1fr] lg:gap-6">
+            <DailyLog report={report} edit={setDraft} />
+            <article className="panel flex min-w-0 flex-col overflow-hidden lg:h-full">
+              <div className="relative isolate overflow-hidden bg-accent-50 px-5 py-6 sm:px-7">
+                <div className="panorama absolute inset-y-0 end-0 w-1/2">
+                  <Landscape />
+                </div>
+                <h2 className="relative text-title-2-semibold">
+                  Glucose trend
+                </h2>
+                <p className="relative mt-1 text-body-2-regular text-text-secondary">
+                  Daily average · Last 7 days
+                </p>
+              </div>
+              <div className="flex grow flex-col justify-center p-5 sm:px-7">
+                <Trend report={current.trend} />
+              </div>
+              <div className="flex items-center justify-between border-t border-separator-border px-4 py-3 sm:px-6">
+                <span className="text-body-2-medium text-text-secondary">
+                  {current.trend.count} readings
+                </span>
                 <Button
+                  className="subtle"
                   variant="ghost"
-                  size="small"
-                  className="text-accent-700"
-                  onClick={() => setView("History")}
+                  trailingIcon={RiArrowRightLine}
+                  onClick={() => {
+                    setPeriod("daily");
+                    setView("Reports");
+                  }}
                 >
-                  View history
+                  View reports
                 </Button>
               </div>
-              {report.count === 0 && (
-                <p className="text-body-2-regular text-text-secondary">
-                  No readings yet. Pick a slot to get started.
-                </p>
-              )}
-              {slots.map((slot, i) => {
-                const row = report.readings.find((r) => r.slot === slot);
-                const Icon = slotIcons[i];
-                return (
-                  <div
-                    key={slot}
-                    className="flex items-center gap-2 border-b border-separator-border py-4 last:border-0 sm:gap-3"
-                  >
-                    <span className={cx("badge", "tone" + [1, 3, 2, 0][i])}>
-                      <Icon size={18} />
-                    </span>
-                    <p className="grow text-body-medium">{slot}</p>
-                    {row && (
-                      <p className="text-headline-semibold">
-                        {row.value}{" "}
-                        <span className="text-caption-1-regular text-text-secondary">
-                          mg/dL
-                        </span>
-                      </p>
-                    )}
-                    <Button
-                      variant={row ? "ghost" : "secondary"}
-                      aria-label={(row ? "Edit " : "Add ") + slot}
-                      size="small"
-                      leadingIcon={row ? RiPencilLine : RiAddLine}
-                      iconOnly
-                      onClick={() => setDraft(row ?? { slot, date })}
-                    />
-                  </div>
-                );
-              })}
             </article>
-          </section>
+          </div>
         )}
         {!overview && current && (
           <>
@@ -392,6 +469,7 @@ export function Dashboard({
                         <td className="w-9">
                           <Button
                             variant="ghost"
+                            className="subtle"
                             aria-label={"Edit " + row.slot + " " + row.date}
                             iconOnly
                             leadingIcon={RiPencilLine}

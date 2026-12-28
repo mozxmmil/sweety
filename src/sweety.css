@@ -100,3 +100,67 @@ button.subtle:hover {
     animation-duration: 0s !important;
   }
 }
+
+header .profile,
+.badge {
+  @apply bg-accent-100 text-accent-700;
+}
+.badge {
+  @apply grid size-10 shrink-0 place-items-center rounded-xl bg-accent-50;
+}
+nav button.subtle[aria-current] {
+  background: var(--color-accent-100);
+}
+nav button.subtle {
+  @apply h-10 px-3;
+}
+.date-controls button {
+  @apply rounded-xl;
+}
+button.record {
+  @apply h-10 rounded-xl px-3;
+}
+.slot-row button[aria-label^="Edit"] {
+  @apply size-10;
+}
+.panorama {
+  container-type: inline-size;
+  mask-image: linear-gradient(to right, transparent, black 57%);
+}
+.panorama svg {
+  height: auto;
+  top: auto;
+  bottom: -23cqw;
+}
+table th {
+  @apply text-text-secondary;
+}
+tbody tr:hover {
+  @apply bg-accent-50;
+}
+@media (max-width: 640px) {
+  nav button.subtle {
+    @apply px-1.5 text-body-2-medium;
+  }
+  .badge {
+    @apply size-8 rounded-lg;
+  }
+  .slot-row .record {
+    @apply px-1 text-body-2-medium;
+  }
+  .date-controls {
+    gap: 0;
+  }
+  .panel {
+    border-radius: 1.25rem;
+  }
+}
+@media (max-width: 359px) {
+  nav button.subtle svg,
+  .slot-row .badge {
+    display: none;
+  }
+  .date-controls {
+    margin-inline-start: -0.5rem;
+  }
+}

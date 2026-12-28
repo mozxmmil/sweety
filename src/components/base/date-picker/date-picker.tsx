@@ -166,6 +166,7 @@ export function DatePicker({
           >
             <div className="flex flex-col pt-2 pe-2 pb-3 ps-2">
               <MonthPanel offset={0} showPrev showNext />
+              {outOfRange && <p role="alert" className="px-3 text-body-2-medium text-text-error-primary">Choose today or an earlier date.</p>}
               <div className="flex items-center justify-between pt-3 pe-4 ps-4">
                 <div>
                   <AnimatePresence>
@@ -204,3 +205,4 @@ export function DatePicker({
     </>
   ));
 }
+
