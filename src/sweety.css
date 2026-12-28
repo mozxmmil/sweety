@@ -1,98 +1,102 @@
 @reference "./styles/globals.css";
+/* Sweety's semantic palette also reaches React Aria popovers and modal portals. */
 :root {
   --font-inter: "Inter Variable";
-  --color-accent-50: var(--color-violet-50);
-  --color-accent-100: var(--color-violet-100);
-  --color-accent-200: var(--color-violet-200);
-  --color-accent-300: var(--color-violet-300);
-  --color-accent-400: var(--color-violet-400);
-  --color-accent-500: var(--color-violet-500);
-  --color-accent-600: var(--color-violet-600);
-  --color-accent-700: var(--color-violet-700);
-  --color-accent-800: var(--color-violet-800);
-  --color-accent-900: var(--color-violet-900);
-  --color-accent-950: var(--color-violet-950);
-  --color-text-primary: var(--color-slate-900);
-  --color-text-secondary: var(--color-slate-600);
+  --color-accent-50: #f1f6ef;
+  --color-accent-100: #e3eddf;
+  --color-accent-200: #c8ddc8;
+  --color-accent-300: #9ac0a3;
+  --color-accent-400: #6d9e80;
+  --color-accent-500: #367859;
+  --color-accent-600: #165641;
+  --color-accent-700: #134936;
+  --color-accent-800: #103a2e;
+  --color-accent-900: #122f26;
+  --color-accent-950: #0f271f;
+  --color-text-primary: #192f26;
+  --color-text-secondary: #58665d;
+  --color-text-tertiary: #637169;
+  --color-text-placeholder: #6e786f;
+  --color-text-error-primary: #a33525;
+  --color-background-full: #f7f7f0;
+  --color-background-primary-default: #fffefa;
+  --color-background-secondary-default: #f2f4ed;
+  --color-background-secondary-hover: #eaefe6;
+  --color-border-button-default: #dce2d8;
+  --color-separator-border: #e6e9e0;
+  --color-foreground-icon-primary: var(--color-accent-800);
+  --color-chart-1: var(--color-accent-600);
+  --color-chart-3: #ffdc98;
+  --color-chart-8: #f5be73;
+  --gradient-button-primary-default: linear-gradient(
+    var(--color-accent-600),
+    var(--color-accent-700)
+  );
+  --gradient-button-primary-hover: linear-gradient(
+    var(--color-accent-700),
+    var(--color-accent-800)
+  );
+  --gradient-button-primary-active: linear-gradient(
+    var(--color-accent-800),
+    var(--color-accent-900)
+  );
+  --panel-shadow:
+    0 1px 2px rgb(24 57 38 / 0.04), 0 8px 24px -14px rgb(37 56 42 / 0.1);
 }
 body {
-  background: color-mix(
-    in srgb,
-    var(--color-accent-50) 45%,
-    var(--color-background-primary-default)
-  );
+  background: var(--color-background-full);
   color: var(--color-text-primary);
   font-family: var(--font-inter), sans-serif;
+}
+h1,
+h2,
+.wordmark,
+.metric {
+  letter-spacing: -0.035em;
 }
 .wrap {
   @apply mx-auto w-full max-w-6xl px-4 sm:px-8;
 }
 .panel {
-  @apply rounded-3xl border border-border-button-default bg-background-primary-default shadow-xs;
-}
-.panel:has(> .panorama) {
-  @apply bg-accent-100 border-accent-100;
-}
-.panorama {
-  container-type: inline-size;
-  max-width: 31rem;
-  mask-image: linear-gradient(to right, transparent, black 52%);
-}
-.panorama svg {
-  height: auto;
-  top: auto;
-  bottom: clamp(-116px, calc(82px - 40cqw), -18px);
-}
-nav button:not([aria-current]):not(:hover),
-header button[title]:not(:hover) {
-  background: transparent;
-}
-nav button[aria-current] {
-  background: var(--color-accent-100);
+  @apply rounded-3xl border border-border-button-default bg-background-primary-default;
+  box-shadow: var(--panel-shadow);
 }
 button:not(:disabled) {
   cursor: pointer;
 }
 button.cta {
-  @apply h-11 rounded-xl bg-accent-600 px-4 text-text-white shadow-sm;
+  @apply h-11 rounded-xl px-4 text-text-white shadow-sm;
 }
-button.cta:hover {
-  @apply bg-accent-700;
+button.subtle:not(:hover) {
+  background: transparent;
 }
-.badge {
-  @apply grid size-9 shrink-0 place-items-center rounded-xl;
-  background: color-mix(in srgb, currentColor 10%, transparent);
+button.subtle:hover {
+  background: var(--color-accent-100);
 }
-.tone0 {
-  color: var(--color-accent-600);
+.auth .panel {
+  box-shadow: 0 30px 90px -42px rgb(16 58 46 / 0.28);
 }
-.tone1 {
-  color: color-mix(
-    in srgb,
-    var(--color-chart-3-active) 80%,
-    var(--color-text-primary)
-  );
+.auth .entry,
+.entry {
+  @apply h-12 rounded-xl border border-border-button-default bg-background-primary-default px-3;
 }
-.tone2 {
-  color: color-mix(
-    in srgb,
-    var(--color-chart-1-active) 80%,
-    var(--color-text-primary)
-  );
+.auth .entry:focus-within,
+.entry:focus-within {
+  @apply border-accent-500 ring-2 ring-accent-100;
 }
-.tone3 {
-  color: color-mix(
-    in srgb,
-    var(--color-chart-6-active) 80%,
-    var(--color-text-primary)
-  );
+.auth h1 {
+  font-family: Georgia, serif;
 }
-@media (max-width: 420px) {
-  .badge {
-    width: 1.75rem;
-    height: 1.75rem;
+@media (max-width: 640px) {
+  input {
+    font-size: 16px !important;
   }
-  .panel {
-    border-radius: 1rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
   }
 }

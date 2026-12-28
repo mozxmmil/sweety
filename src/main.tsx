@@ -71,20 +71,20 @@ function App() {
       </Suspense>
     );
   return (
-    <main className="grid min-h-dvh place-items-center p-4 sm:p-8">
+    <main className="auth grid min-h-dvh place-items-center p-4 sm:p-8">
       <div className="panel grid w-full max-w-5xl overflow-hidden md:grid-cols-2">
         <section className="relative isolate hidden overflow-hidden bg-accent-50 md:block">
           <Landscape />
           <div className="relative p-10 text-accent-950 lg:p-12">
             <Brand />
-            <h1 className="mt-12 max-w-sm text-display-3-semibold">
+            <h1 className="mt-9 max-w-sm text-display-2-regular">
               Your glucose,
               <br />
-              day by day.
+              <em>day by day.</em>
             </h1>
             <p className="mt-3 max-w-xs text-headline-regular">
-              Keep a simple log of your readings and see how they change over
-              time.
+              Log your readings from morning to evening. Follow your weekly and
+              monthly trends.
             </p>
           </div>
         </section>
@@ -108,7 +108,7 @@ function App() {
             {signup && (
               <Input
                 label="Name"
-                fieldClassName="h-11"
+                fieldClassName="entry"
                 name="name"
                 leadingIcon={RiUserLine}
                 placeholder="Your name"
@@ -119,17 +119,18 @@ function App() {
             )}
             <Input
               name="email"
-              fieldClassName="h-11"
+              fieldClassName="entry"
               type="email"
               label="Email address"
               placeholder="you@example.com"
               leadingIcon={RiMailLine}
               isRequired
+              inputDir="ltr"
               autoComplete="email"
             />
             <Input
               name="password"
-              fieldClassName="h-11"
+              fieldClassName="entry"
               type="password"
               label="Password"
               placeholder={
@@ -161,7 +162,8 @@ function App() {
             {signup ? "Already have an account?" : "New to Sweety?"}
             <Button
               variant="ghost"
-              className="text-accent-700"
+              className="subtle text-accent-700"
+              disabled={busy}
               onClick={() => {
                 setError("");
                 setSignup(!signup);

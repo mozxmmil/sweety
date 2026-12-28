@@ -1,17 +1,21 @@
-import { RiHeartPulseFill } from "@remixicon/react";
-
 export function Brand() {
   return (
-    <div className="flex items-center gap-2 text-title-1-bold">
-      <span className="grid place-items-center size-10 rounded-2xl bg-accent-600 text-text-white">
-        <RiHeartPulseFill size={26} />
+    <div className="wordmark flex items-center gap-2.5 text-title-1-bold">
+      <span className="grid size-9 place-items-center rounded-xl bg-accent-600 text-text-white">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden>
+          <path
+            d="M2 13h6l3.5-8 4.5 16 3-8h5"
+            stroke="currentColor"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
       </span>
       Sweety
     </div>
   );
 }
-
-// Original layered landscape. Wide crops also work in the compact dashboard banner.
 export function Landscape() {
   return (
     <svg
