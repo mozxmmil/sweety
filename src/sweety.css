@@ -1,0 +1,98 @@
+@reference "./styles/globals.css";
+:root {
+  --font-inter: "Inter Variable";
+  --color-accent-50: var(--color-violet-50);
+  --color-accent-100: var(--color-violet-100);
+  --color-accent-200: var(--color-violet-200);
+  --color-accent-300: var(--color-violet-300);
+  --color-accent-400: var(--color-violet-400);
+  --color-accent-500: var(--color-violet-500);
+  --color-accent-600: var(--color-violet-600);
+  --color-accent-700: var(--color-violet-700);
+  --color-accent-800: var(--color-violet-800);
+  --color-accent-900: var(--color-violet-900);
+  --color-accent-950: var(--color-violet-950);
+  --color-text-primary: var(--color-slate-900);
+  --color-text-secondary: var(--color-slate-600);
+}
+body {
+  background: color-mix(
+    in srgb,
+    var(--color-accent-50) 45%,
+    var(--color-background-primary-default)
+  );
+  color: var(--color-text-primary);
+  font-family: var(--font-inter), sans-serif;
+}
+.wrap {
+  @apply mx-auto w-full max-w-6xl px-4 sm:px-8;
+}
+.panel {
+  @apply rounded-3xl border border-border-button-default bg-background-primary-default shadow-xs;
+}
+.panel:has(> .panorama) {
+  @apply bg-accent-100 border-accent-100;
+}
+.panorama {
+  container-type: inline-size;
+  max-width: 31rem;
+  mask-image: linear-gradient(to right, transparent, black 52%);
+}
+.panorama svg {
+  height: auto;
+  top: auto;
+  bottom: clamp(-116px, calc(82px - 40cqw), -18px);
+}
+nav button:not([aria-current]):not(:hover),
+header button[title]:not(:hover) {
+  background: transparent;
+}
+nav button[aria-current] {
+  background: var(--color-accent-100);
+}
+button:not(:disabled) {
+  cursor: pointer;
+}
+button.cta {
+  @apply h-11 rounded-xl bg-accent-600 px-4 text-text-white shadow-sm;
+}
+button.cta:hover {
+  @apply bg-accent-700;
+}
+.badge {
+  @apply grid size-9 shrink-0 place-items-center rounded-xl;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.tone0 {
+  color: var(--color-accent-600);
+}
+.tone1 {
+  color: color-mix(
+    in srgb,
+    var(--color-chart-3-active) 80%,
+    var(--color-text-primary)
+  );
+}
+.tone2 {
+  color: color-mix(
+    in srgb,
+    var(--color-chart-1-active) 80%,
+    var(--color-text-primary)
+  );
+}
+.tone3 {
+  color: color-mix(
+    in srgb,
+    var(--color-chart-6-active) 80%,
+    var(--color-text-primary)
+  );
+}
+@media (max-width: 420px) {
+  .badge {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  .panel {
+    border-radius: 1rem;
+  }
+}

@@ -11,7 +11,8 @@
     "seed": "tsx server/seed.ts",
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
-    "start": "tsx server/main.ts"
+    "start": "tsx server/main.ts",
+    "test:browser": "tsx server/browser.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",
